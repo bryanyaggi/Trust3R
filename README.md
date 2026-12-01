@@ -169,6 +169,11 @@ Gaussian, MC Dropout and Deep Ensembles are all scored through the same protocol
 **[`eval/README.md`](eval/README.md)** documents the protocol, the expected numbers, the
 settings that must not be changed, and how to benchmark your own uncertainty head.
 
+This fork adds RELLIS-3D fine-tuning. `eval/reproduce_offroad.sh` recomputes the report's RELLIS-3D, KITTI and
+TartanDrive 2.0 tables from the fine-tuned checkpoints on
+[tamu-ecen689-team2/trust3r-offroad](https://huggingface.co/tamu-ecen689-team2/trust3r-offroad); see
+[eval/README.md, section 3](eval/README.md#3-reproducing-the-off-road-fine-tuning-tables).
+
 ---
 
 ## Datasets

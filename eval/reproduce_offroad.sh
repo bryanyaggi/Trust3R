@@ -28,8 +28,8 @@
 #   KITTI_ROOT=data/kitti_val_selection_processed_dust3r bash eval/reproduce_offroad.sh
 # Options: TABLES="2" or "4" (default "2 4"); STEPS="metrics" or "seam" (default both); OUT_DIR (default
 # eval_out/offroad). A run whose output already exists is skipped, so an interrupted run resumes.
-# Runtime on one RTX A4500 (16 GB): about 40 min per row and step on RELLIS test (16,625 pairs), 10 min on
-# TartanDrive (4,343), 2 min on KITTI (974); about 12 h for everything.
+# Runtime on one RTX A4500 Laptop GPU (16 GB): about 30 min per row and step on RELLIS test (16,625 pairs),
+# 9 min on TartanDrive (4,343), 3 min on KITTI (974); 8.4 h for everything.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

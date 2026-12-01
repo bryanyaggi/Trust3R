@@ -13,6 +13,9 @@ It does two things:
 | `uq_eval_utils.py` | Metrics, Sim(3) alignment, valid-pixel masking, per-method uncertainty readouts. |
 | `reproduce_table1_table2.sh` | One command → the paper's Table 1, 2, 5, 6 and Figure 3. |
 | `evaluate_baselines.sh` | Same protocol for the baselines (MASt3R confidence, heteroscedastic, MC Dropout, Deep Ensembles). |
+| `reproduce_offroad.sh` | One command → Tables 2 and 4 of the RELLIS-3D fine-tuning report (section 3 below). |
+| `seam_eval.py` | Seam statistic: the centre-column stripe in log u of the released NIW head. |
+| `offroad_tables.py` | Prints the off-road tables from `reproduce_offroad.sh` outputs next to the published values. |
 
 ---
 
@@ -134,6 +137,86 @@ To score a new method, add a branch there that returns a `(H, W)` uncertainty ma
 name in `METHOD_MODEL_ARG` and `ckpt_map` in `evaluate_uq.py`. Everything
 downstream — masking, alignment, curves, tables — is shared, which is what keeps
 the comparison fair.
+
+---
+
+## 3. Reproducing the off-road fine-tuning tables
+
+This fork fine-tunes Trust3R on [RELLIS-3D](https://github.com/unmannedlab/RELLIS-3D) (ECEN 689 course project,
+Texas A&M, 2026). `reproduce_offroad.sh` recomputes two tables of the project report from public checkpoints and
+data:
+
+- **Table 2**, RELLIS-3D test split (16,625 pairs): AURC, AUSE, ρ, MAE, RMSE, NLL and seam for MASt3R confidence,
+  Trust3R released and four fine-tuned checkpoints.
+- **Table 4**, zero-shot on KITTI (974 pairs) and TartanDrive 2.0 (4,343 pairs): AUSE, ρ, MAE and seam for MASt3R
+  confidence, Trust3R released, the two zxy fine-tunes and the two `_releasedGR` checkpoints.
+
+### Checkpoints
+
+Put these in one folder, `CKPT_DIR`:
+
+| File | Source |
+|---|---|
+| `MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric.pth` | [naver/mast3r](https://github.com/naver/mast3r) |
+| `trust3r_niw_mast3r_224.pth` | [SingleBicycle/Trust3R](https://huggingface.co/SingleBicycle/Trust3R) |
+| `trust3r_niw_rellis_224_1a.pth`, `trust3r_niw_rellis_224_1a_4ep.pth` | [tamu-ecen689-team2/trust3r-offroad](https://huggingface.co/tamu-ecen689-team2/trust3r-offroad) (Table 2 only) |
+| `trust3r_niw_zxy_rellis_224_2Rk.pth`, `trust3r_niw_zxy_rellis_224_2Rk_4ep.pth` | same |
+| `trust3r_niw_zxy_rellis_224_2Rk_releasedGR.pth`, `trust3r_niw_zxy_rellis_224_2Rk_4ep_releasedGR.pth` | same (Table 4 only) |
+
+### Test sets
+
+```bash
+python dust3r/datasets_preprocess/preprocess_rellis.py --rellis_dir /path/to/RELLIS-3D \
+    --output_dir data/rellis_waymo_512 --workers 16
+python dust3r/datasets_preprocess/preprocess_tartandrive.py --tartandrive_dir /path/to/TartanDrive2 \
+    --runs gupta_2023-09-14-11-12-19 --output_dir data/tartandrive_waymo_512 --workers 8
+python dust3r/datasets_preprocess/preprocess_kitti_depth.py \
+    --root /path/to/depth_selection/val_selection_cropped --out_dir data/kitti_val_selection_processed_dust3r
+```
+
+The input downloads are listed in each script's docstring: RELLIS-3D's seven zips, five files of one TartanDrive 2.0
+run (public, `curl`), and KITTI's depth-selection `val_selection_cropped` (free KITTI account). All three scripts
+rebuild the evaluated data byte for byte; `preprocess_tartandrive.py --fingerprint` prints a check.
+
+### Run
+
+```bash
+CKPT_DIR=checkpoints \
+RELLIS_ROOT=data/rellis_waymo_512 \
+TARTANDRIVE_ROOT=data/tartandrive_waymo_512 \
+KITTI_ROOT=data/kitti_val_selection_processed_dust3r \
+OUT_DIR=eval_out/offroad \
+bash eval/reproduce_offroad.sh
+```
+
+`TABLES="2"` or `TABLES="4"` runs one table, and `STEPS="metrics"` or `STEPS="seam"` one kind of run. Finished runs
+are skipped, so an interrupted run resumes. Each run writes `OUT_DIR/<dataset>/<row>/` (the `table*.csv` files and
+curves of `evaluate_uq.py`) and `OUT_DIR/<dataset>/<row>/seam/metrics.json`. The script ends with
+`offroad_tables.py`, which prints every cell as `reproduced (published)` and marks a cell `!` when the two differ
+by more than 2 in the last published digit (0.002; 0.02 for NLL).
+
+A clean-room check (fresh clone at the commit that added these scripts; the six fine-tuned checkpoints checked
+against the Hub's `SHA256SUMS` and the released Trust3R file against its Hub hash; all three test sets rebuilt from
+the raw downloads; the existing conda environment) took 8 h 23 min on one RTX A4500
+Laptop GPU (16 GB): per row, about 30 min of metrics and 31 min of seam on RELLIS-3D test (16,625 pairs), 9 and 8 min
+on TartanDrive 2.0 (4,343), and 3 and 2 min on KITTI (974). Every cell of both tables matched within tolerance:
+83 of 89 exactly, and 6 differed by 1 in the last digit (ρ for one row each in Table 2 and on KITTI; on
+TartanDrive 2.0, one AUSE and three seams).
+Environment: Python 3.11.18, PyTorch 2.5.1+cu121, NumPy 2.4.6, SciPy 1.17.1, OpenCV 4.14.0; the CUDA RoPE kernels
+were not built, so the PyTorch fallback ran.
+
+### Protocol
+
+Every row uses 224 px centre crops, all pairs of the split, and view 1 scored against its own single-scan LiDAR
+depth. AURC, AUSE, ρ, MAE and RMSE use per-image Sim(3) alignment; NLL does not. Trust3R rows read
+`ours_niw_epi`; the MASt3R row reads `conf`. Each `evaluate_uq.py` call holds one method and one benchmark, as the
+published runs did: ρ is computed on a 200k-point subsample drawn from one RNG stream per call, so grouping runs
+differently changes ρ in the third decimal.
+
+The seam (`seam_eval.py`) measures the vertical stripe the released NIW head draws at the image centre. Per pair,
+take the per-column median of log10 u, subtract a 33-px running median, and take the peak-to-peak over the 25
+centre columns (100–124); the table reports the median over pairs. The same statistic on two control windows
+(columns 40–64 and 160–184) gives 0.003–0.04 on these datasets.
 
 ---
 
