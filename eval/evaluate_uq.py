@@ -79,7 +79,7 @@ def get_scene_id(view1, view2, idx):
 def get_scene_id_from_dataset(dataset, idx):
     # Fast path for datasets exposing pairs/sceneids (e.g., ScanNetpp).
     try:
-        # Waymo-format datasets: pairs[idx] = (scene_idx, img1, img2) indexing into scenes.
+        # Preprocessed-Waymo datasets: pairs[idx] = (scene_idx, img1, img2) indexing into scenes.
         if hasattr(dataset, "pairs") and hasattr(dataset, "scenes") and not hasattr(dataset, "sceneids"):
             return str(dataset.scenes[int(dataset.pairs[idx][0])])
         if hasattr(dataset, "pairs") and hasattr(dataset, "sceneids"):

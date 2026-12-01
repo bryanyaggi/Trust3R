@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preprocess TartanDrive 2.0 runs (KITTI-like export) into the DUSt3R/MASt3R Waymo format.
+"""Preprocess TartanDrive 2.0 runs (KITTI-like export) into the preprocessed-Waymo format.
 
 Mirrors preprocess_rellis.py so the output loads with dust3r.datasets.waymo.Waymo unchanged. Output layout, one
 dataset ROOT per split (all runs -> --split):
@@ -214,7 +214,7 @@ def get_parser():
     p.add_argument("--tartandrive_dir",
                    help="directory holding one folder per run (the KITTI-like export, tars not extracted)")
     p.add_argument("--runs", default=None, help="comma list of run folders (default: all in --tartandrive_dir)")
-    p.add_argument("--output_dir", required=True, help="one Waymo-format ROOT per split is written below it")
+    p.add_argument("--output_dir", required=True, help="one preprocessed-Waymo ROOT per split is written below it")
     p.add_argument("--split", default="test")
     p.add_argument("--resolution", type=int, default=512, help="long-side size in px (default 512, as in Waymo)")
     p.add_argument("--lidars", default="velodyne_0", help="comma list of velodyne_0, velodyne_1")

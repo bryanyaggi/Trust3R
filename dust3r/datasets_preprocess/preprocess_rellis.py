@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preprocess RELLIS-3D into the DUSt3R/MASt3R Waymo format.
+"""Preprocess RELLIS-3D into the preprocessed-Waymo format (the format DUSt3R's Waymo preprocessing writes).
 
 Mirrors DUSt3R's datasets_preprocess/preprocess_waymo.py (https://github.com/naver/dust3r) so the output loads
 with dust3r.datasets.waymo.Waymo unchanged: one Ouster scan per image (no merging), projected
@@ -13,7 +13,7 @@ to a sparse depth map. Output layout, one dataset ROOT per LiDAR split:
 
 Differences from the Waymo script:
   * --resolution: long side in px, default 512 like Waymo (512x320); 0 keeps the native
-    1920x1200 images. LiDAR is projected directly at the output resolution. The dust3r loader
+    1920x1200 images. LiDAR is projected directly at the output resolution. The Waymo dataset class
     resizes depth with nearest neighbor, which preserves the stored fill fraction, so native
     output gives only ~0.3% depth coverage at 224 (512: 4.5%, 384: 8%).
   * z-buffered: the nearest point wins per pixel (Waymo lets whichever point comes last win).
@@ -65,7 +65,7 @@ SPLITS = ("train", "val", "test")
 def get_parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--rellis_dir", required=True, help="directory the RELLIS-3D zips were extracted into")
-    p.add_argument("--output_dir", required=True, help="one Waymo-format ROOT per split is written below it")
+    p.add_argument("--output_dir", required=True, help="one preprocessed-Waymo ROOT per split is written below it")
     p.add_argument("--resolution", type=int, default=512,
                    help="long-side size in px (default 512, as in Waymo); 0 keeps native 1920x1200")
     p.add_argument("--seqs", default="00000,00001,00002,00003,00004")

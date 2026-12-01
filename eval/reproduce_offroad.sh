@@ -13,7 +13,7 @@
 #                  trust3r_niw_zxy_rellis_224_2Rk{,_4ep}_releasedGR.pth  (Table 4 only)
 # The fine-tuned files are at https://huggingface.co/tamu-ecen689-team2/trust3r-offroad.
 #
-# Data (Waymo-format roots are the folders holding <split>/waymo_pairs.npz):
+# Data (preprocessed-Waymo roots are the folders holding <split>/waymo_pairs.npz):
 #   RELLIS_ROOT       dust3r/datasets_preprocess/preprocess_rellis.py output, e.g. data/rellis_waymo_512
 #   TARTANDRIVE_ROOT  dust3r/datasets_preprocess/preprocess_tartandrive.py output, e.g. data/tartandrive_waymo_512
 #   KITTI_ROOT        dust3r/datasets_preprocess/preprocess_kitti_depth.py output (val_selection_cropped)
