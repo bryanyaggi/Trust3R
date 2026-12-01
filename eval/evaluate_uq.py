@@ -314,7 +314,7 @@ def main():
     ap.add_argument("--max_pairs", type=int, default=None)
     ap.add_argument("--col_window", type=str, default="",
                     help="A:B keeps only GT pixels in image columns [A, B) for every metric (e.g. 96:416 = the "
-                         "central 320x320 window of a 512x320 frame, the field of view of the 224 centre crop).")
+                         "central 320x320 window of a 512x320 frame, the field of view of the 224 center crop).")
     ap.add_argument("--pair_stride", type=int, default=1,
                     help="Keep every N-th pair (applied before scene_fraction / max_pairs).")
     ap.add_argument("--scene_fraction", type=float, default=1.0)

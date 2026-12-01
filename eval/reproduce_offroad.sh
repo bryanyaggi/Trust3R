@@ -18,7 +18,7 @@
 #   TARTANDRIVE_ROOT  dust3r/datasets_preprocess/preprocess_tartandrive.py output, e.g. data/tartandrive_waymo_512
 #   KITTI_ROOT        dust3r/datasets_preprocess/preprocess_kitti_depth.py output (val_selection_cropped)
 #
-# Protocol (as published): 224 px centre crop, every pair of the split, view 1 scored against its own LiDAR depth,
+# Protocol (as published): 224 px center crop, every pair of the split, view 1 scored against its own LiDAR depth,
 # per-image Sim(3) alignment for AURC / AUSE / rho / MAE / RMSE, NLL without alignment. One method and one
 # benchmark per evaluate_uq.py call: rho is computed on a 200k-point subsample from one RNG stream per call, so
 # other groupings change rho in the third decimal. Seam: eval/seam_eval.py on the same pairs.

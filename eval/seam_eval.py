@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Seam statistic of an uncertainty map: the vertical stripe the released Trust3R NIW head draws at the image centre.
+"""Seam statistic of an uncertainty map: the vertical stripe the released Trust3R NIW head draws at the image center.
 
 For every pair, view 1's uncertainty u is computed as in evaluate_uq.py (extract_method_outputs, per-image Sim(3)
 alignment to the LiDAR ground truth, u scaled by the Sim(3) scale squared). Then:
   1. column profile: per-column median of log10 u, detrended by subtracting a 33-px running median;
-  2. per-pair seam: peak-to-peak of that profile over the 25 centre columns (100-124 at 224 px), and, as a noise
+  2. per-pair seam: peak-to-peak of that profile over the 25 center columns (100-124 at 224 px), and, as a noise
      reference, the mean peak-to-peak over two control windows of the same width (40-64 and 160-184);
   3. reported seam: the median of the per-pair values over all pairs ("pair_p2p_median"; the control value is
      "pair_ctrl_median").
@@ -56,8 +56,8 @@ def p2p(x):
 
 
 def pair_seam(prof_pair):
-    """Centre-window peak-to-peak, mean control-window peak-to-peak, and the largest peak-to-peak over all WIN-px
-    windows away from the borders (catches a seam that is off centre)."""
+    """Center-window peak-to-peak, mean control-window peak-to-peak, and the largest peak-to-peak over all WIN-px
+    windows away from the borders (catches a seam that is off center)."""
     (a, b), ctrl = windows(prof_pair.size)
     allwin = max(p2p(prof_pair[k:k + WIN]) for k in range(BORDER, prof_pair.size - BORDER - WIN + 1))
     return p2p(prof_pair[a:b]), float(np.mean([p2p(prof_pair[x:y]) for x, y in ctrl])), allwin

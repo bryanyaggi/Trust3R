@@ -14,7 +14,7 @@ to a sparse depth map. Output layout, one dataset ROOT per LiDAR split:
 Differences from the Waymo script:
   * --resolution: long side in px, default 512 like Waymo (512x320); 0 keeps the native
     1920x1200 images. LiDAR is projected directly at the output resolution. The dust3r loader
-    resizes depth with nearest neighbour, which preserves the stored fill fraction, so native
+    resizes depth with nearest neighbor, which preserves the stored fill fraction, so native
     output gives only ~0.3% depth coverage at 224 (512: 4.5%, 384: 8%).
   * z-buffered: the nearest point wins per pixel (Waymo lets whichever point comes last win).
   * no-return points (range 0) and points closer than --min_range are dropped.
@@ -73,7 +73,7 @@ def get_parser():
     p.add_argument("--pair_gaps", default="2,4,6,8,10",
                    help="frame gaps for pairs (10 Hz, ~13 cm/frame); each frame anchors one pair per gap")
     p.add_argument("--min_baseline", type=float, default=0.0,
-                   help="drop pairs whose camera centres are closer than this (m); ~13%% of frames are stationary")
+                   help="drop pairs whose camera centers are closer than this (m); ~13%% of frames are stationary")
     p.add_argument("--max_frames", type=int, default=None, help="debug: only the first N frames of each seq")
     p.add_argument("--pairs_only", action="store_true", help="only rebuild waymo_pairs.npz from existing frames")
     p.add_argument("--workers", type=int, default=8)
@@ -152,7 +152,7 @@ def process_frame(job, resolution, min_range):
     front = pc[:, 2] > 0
     pc, labels = pc[front], labels[front]
     uv = pc @ K_out.T
-    u = np.round(uv[:, 0] / uv[:, 2]).astype(np.int64)  # OpenCV convention: pixel centres at integers
+    u = np.round(uv[:, 0] / uv[:, 2]).astype(np.int64)  # OpenCV convention: pixel centers at integers
     v = np.round(uv[:, 1] / uv[:, 2]).astype(np.int64)
     inside = (u >= 0) & (u < W) & (v >= 0) & (v < H)
     u, v, z, labels = u[inside], v[inside], pc[inside, 2], labels[inside]
@@ -207,13 +207,13 @@ def make_pairs(args, metas, split_of):
                 frames.append(frame_name(idx))
             # pairs must stay inside one contiguous block of this split
             present = set(idxs)
-            centres = {i: (meta["world_from_lidar"][i] @ meta["lidar_from_cam"])[:3, 3] for i in idxs}
+            centers = {i: (meta["world_from_lidar"][i] @ meta["lidar_from_cam"])[:3, 3] for i in idxs}
             for i in idxs:
                 for g in gaps:
                     j = i + g
                     if not all(k in present for k in range(i + 1, j + 1)):
                         continue
-                    if np.linalg.norm(centres[j] - centres[i]) < args.min_baseline:
+                    if np.linalg.norm(centers[j] - centers[i]) < args.min_baseline:
                         n_dropped += 1
                         continue
                     pairs.append((scene_id, frame_id[i], frame_id[j]))

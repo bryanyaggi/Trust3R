@@ -17,10 +17,10 @@ Per frame:
     with the released extrinsic + --roll_deg (default +0.875 deg, from a stereo-vs-LiDAR sweep);
   * z-buffered (nearest point per pixel), points closer than --min_range dropped, hood pixels zeroed;
   * cam2world = T_world<-vehicle(image time) @ T_vehicle<-cam, world origin moved to the run's first frame;
-  * frames the extractor filled by copying a neighbour (image or any used LiDAR) are skipped.
+  * frames the extractor filled by copying a neighbor (image or any used LiDAR) are skipped.
 
 Pairs: TartanDrive speed varies (0-15 m/s), so pairs are chosen by camera baseline, not frame gap: for each
-frame and each target in --baselines, the first later frame whose camera centre is at least that far away,
+frame and each target in --baselines, the first later frame whose camera center is at least that far away,
 within --max_gap frames. Duplicates (fast driving: several targets hit the same frame) are dropped. The default,
 0.75 m, gives one pair per view-1 frame (KITTI-style); 4,343 pairs for gupta_2023-09-14-11-12-19.
 
@@ -85,7 +85,7 @@ from dust3r.datasets.utils import cropping  # noqa: E402
 
 
 # ---------------------------------------------------------------- TartanDrive 2.0 I/O and calibration
-# rectified left colour camera (multisense/left/image_rect_color camera_info P)
+# rectified left color camera (multisense/left/image_rect_color camera_info P)
 K = np.array([[477.6049499511719, 0, 499.5], [0, 477.6049499511719, 252.0], [0, 0, 1]])
 W_NATIVE, H_NATIVE = 1024, 544
 SCAN_PERIOD = 0.1
@@ -160,7 +160,7 @@ class Odometry:
 
 
 def filled_frames(run):
-    """Frames the extractor filled by copying a neighbour, per topic."""
+    """Frames the extractor filled by copying a neighbor, per topic."""
     out = {}
     for line in open(run / "data_extraction.log"):
         m = re.match(r"\s*-- (\S+) filled missing frame (\d+) <-", line)
@@ -310,7 +310,7 @@ def process_frame(job, lidars, resolution, min_range, roll_deg, deskew):
     pc = Xw @ cam_from_world[:3, :3].T + cam_from_world[:3, 3]
     pc = pc[pc[:, 2] > 0]
     uv = pc @ K_out.T
-    u = np.round(uv[:, 0] / uv[:, 2]).astype(np.int64)  # OpenCV convention: pixel centres at integers
+    u = np.round(uv[:, 0] / uv[:, 2]).astype(np.int64)  # OpenCV convention: pixel centers at integers
     v = np.round(uv[:, 1] / uv[:, 2]).astype(np.int64)
     inside = (u >= 0) & (u < W) & (v >= 0) & (v < H)
     u, v, z = u[inside], v[inside], pc[inside, 2]
@@ -364,14 +364,14 @@ def make_pairs(args, runs):
         for idx in idxs:
             frame_id[idx] = len(frames)
             frames.append(f"{idx:06d}")
-        centres = np.array([np.load(osp.join(run_dir, f"{i:06d}.npz"))["cam2world"][:3, 3] for i in idxs])
+        centers = np.array([np.load(osp.join(run_dir, f"{i:06d}.npz"))["cam2world"][:3, 3] for i in idxs])
         idx_arr = np.array(idxs)
         n_run = 0
         for a, i in enumerate(idxs):
             later = np.flatnonzero((idx_arr > i) & (idx_arr <= i + args.max_gap))
             if not len(later):
                 continue
-            dist = np.linalg.norm(centres[later] - centres[a], axis=1)
+            dist = np.linalg.norm(centers[later] - centers[a], axis=1)
             partners = set()
             for b in targets:
                 hit = np.flatnonzero(dist >= b)

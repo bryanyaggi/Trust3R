@@ -1,7 +1,7 @@
 """Guided refinement of the NIW head (niw_refine="feat", NIWRefine; docs/finetune_plan.md Phase 3, "B").
 
 A checkpoint without the refinement must load with only niw_refine.* missing and reproduce the head exactly
-(zero-initialised output conv); the feature tap must be the geometry DPT's penultimate features; d_s must rescale
+(zero-initialized output conv); the feature tap must be the geometry DPT's penultimate features; d_s must rescale
 L' (so Psi by exp(2 d_s)) without changing its orientation; with the NIW head and the gated residual frozen,
 gradients must reach the refinement only.
 Run with: python -m pytest tests/  (or, without pytest: python tests/test_niw_refine.py)

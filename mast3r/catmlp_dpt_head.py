@@ -763,7 +763,7 @@ class NIWRefine(nn.Module):
     after the head's ReLU: the features MASt3R's pts3d and conf are a 1x1 readout of) and predicts per-pixel
     corrections (d_kappa, d_nu, d_s), applied as raw kappa += d_kappa, raw nu += d_nu, L' *= exp(d_s).
     A positive scale on L' changes the size of Psi, never its orientation or signs. d_s is bounded to
-    +-max_log_scale with a tanh. The output conv is zero-initialised, so a freshly added refinement reproduces the
+    +-max_log_scale with a tanh. The output conv is zero-initialized, so a freshly added refinement reproduces the
     head exactly. Replicate padding: zero padding gives a position cue near the borders (the seam mechanism).
     Inputs are standardised per channel with fixed statistics taken from the first training batch (data-dependent
     init, as ActNorm), because their scales differ by ~1000x (feature std 0.008-8, raw nu ~11); the statistics are
@@ -810,7 +810,7 @@ class Cat_MLP_LocalFeatures_DPT_Pts3d_XYZNIWDPT(Cat_MLP_LocalFeatures_DPT_Pts3d)
     niw_order selects the coordinate order of the Cholesky factor (docs/seam_mechanism.md, section 6):
       - "xyz" (released): L L^T = Psi.
       - "zxy" (sign-consistent): L' L'^T = P Psi P^T with P (x, y, z) = (z, x, y). The pivot is z, which is
-        positive in front of the camera, so the first column never has to flip sign at the centre column.
+        positive in front of the camera, so the first column never has to flip sign at the center column.
     xyz_niw_L / xyz_niw_Lp hold the 6 entries in the head's own order and xyz_niw_order names it; consumers
     permute the residual instead of converting back. xyz_niw_Lmat is always a square root of Psi in xyz
     (lower-triangular only for "xyz"); the per-axis outputs are always in xyz.
@@ -819,7 +819,7 @@ class Cat_MLP_LocalFeatures_DPT_Pts3d_XYZNIWDPT(Cat_MLP_LocalFeatures_DPT_Pts3d)
     niw_refine="feat" adds NIWRefine (self.niw_refine) on top of the NIW head, fed with the geometry DPT's
     penultimate features; it is trained as an xyz UQ module (training.py XYZ_UQ_ATTRS) and can be trained alone
     with --freeze_niw_head --freeze_gr. Checkpoints without it load with only niw_refine.* missing, and then
-    reproduce the head exactly (zero-initialised output conv). Combine options with a comma:
+    reproduce the head exactly (zero-initialized output conv). Combine options with a comma:
     head_type='catmlp+dpt+xyz_niw_dpt+residual_gated:niw_order="zxy",niw_refine="feat"'.
     """
 

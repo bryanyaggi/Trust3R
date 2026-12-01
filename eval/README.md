@@ -14,7 +14,7 @@ It does two things:
 | `reproduce_table1_table2.sh` | One command → the paper's Table 1, 2, 5, 6 and Figure 3. |
 | `evaluate_baselines.sh` | Same protocol for the baselines (MASt3R confidence, heteroscedastic, MC Dropout, Deep Ensembles). |
 | `reproduce_offroad.sh` | One command → Tables 2 and 4 of the RELLIS-3D fine-tuning report (section 3 below). |
-| `seam_eval.py` | Seam statistic: the centre-column stripe in log u of the released NIW head. |
+| `seam_eval.py` | Seam statistic: the center-column stripe in log u of the released NIW head. |
 | `offroad_tables.py` | Prints the off-road tables from `reproduce_offroad.sh` outputs next to the published values. |
 
 ---
@@ -207,15 +207,15 @@ were not built, so the PyTorch fallback ran.
 
 ### Protocol
 
-Every row uses 224 px centre crops, all pairs of the split, and view 1 scored against its own single-scan LiDAR
+Every row uses 224 px center crops, all pairs of the split, and view 1 scored against its own single-scan LiDAR
 depth. AURC, AUSE, ρ, MAE and RMSE use per-image Sim(3) alignment; NLL does not. Trust3R rows read
 `ours_niw_epi`; the MASt3R row reads `conf`. Each `evaluate_uq.py` call holds one method and one benchmark, as the
 published runs did: ρ is computed on a 200k-point subsample drawn from one RNG stream per call, so grouping runs
 differently changes ρ in the third decimal.
 
-The seam (`seam_eval.py`) measures the vertical stripe the released NIW head draws at the image centre. Per pair,
+The seam (`seam_eval.py`) measures the vertical stripe the released NIW head draws at the image center. Per pair,
 take the per-column median of log10 u, subtract a 33-px running median, and take the peak-to-peak over the 25
-centre columns (100–124); the table reports the median over pairs. The same statistic on two control windows
+center columns (100–124); the table reports the median over pairs. The same statistic on two control windows
 (columns 40–64 and 160–184) gives 0.003–0.04 on these datasets.
 
 ---
